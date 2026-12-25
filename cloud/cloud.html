@@ -219,15 +219,31 @@
         </button>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
+      <!-- Bar Ringkasan + Sortir + Switcher View -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
         <span id="storageSummary" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0 folder • 0 file • 0 favorit</span>
-        <div class="flex items-center bg-slate-200/70 dark:bg-slate-800 p-0.5 rounded-lg">
-          <button id="gridViewBtn" class="p-1.5 rounded-md bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer" title="Tampilan Grid 2 Kolom" aria-label="Grid">
-            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-          </button>
-          <button id="listViewBtn" class="p-1.5 rounded-md text-slate-500 dark:text-slate-400 cursor-pointer" title="Tampilan Daftar" aria-label="Daftar">
-            <i data-lucide="list" class="w-3.5 h-3.5"></i>
-          </button>
+
+        <div class="flex items-center gap-1.5 ml-auto">
+          <!-- Dropdown Sort -->
+          <div class="relative flex items-center">
+            <i data-lucide="arrow-up-down" class="w-3 h-3 text-slate-400 absolute left-2.5 pointer-events-none"></i>
+            <select id="sortSelect" aria-label="Urutkan tampilan" class="h-8 pl-7 pr-6 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 outline-none cursor-pointer appearance-none">
+              <option value="newest">Terbaru</option>
+              <option value="az">A - Z</option>
+              <option value="za">Z - A</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2 pointer-events-none"></i>
+          </div>
+
+          <!-- Toggle Grid / List -->
+          <div class="flex items-center bg-slate-200/70 dark:bg-slate-800 p-0.5 rounded-lg">
+            <button id="gridViewBtn" class="p-1.5 rounded-md bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer" title="Tampilan Grid 2 Kolom" aria-label="Grid">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="listViewBtn" class="p-1.5 rounded-md text-slate-500 dark:text-slate-400 cursor-pointer" title="Tampilan Daftar" aria-label="Daftar">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -979,6 +995,8 @@ export default {
       currentFolderId: null,
       category: 'all',
       view: 'grid',
+      sortMain: 'newest',   // Default tampilan utama: file terbaru ('newest' | 'az' | 'za')
+      sortFolder: 'az',     // Default di dalam folder: A - Z ('az' | 'za' | 'newest')
       search: '',
       provider: 'worker',
       isOfflineFallback: false,
@@ -1166,6 +1184,31 @@ export default {
       const subCount = state.folders.filter(f => (f.parentId || null) === folderId).length;
       const fileCount = state.files.filter(f => (f.folderId || null) === folderId).length;
       return { subCount, fileCount, total: subCount + fileCount };
+    }
+
+    function compareNameAsc(a, b) {
+      return String(a.name || '').localeCompare(String(b.name || ''), 'id', { numeric: true, sensitivity: 'base' });
+    }
+
+    function compareNameDesc(a, b) {
+      return compareNameAsc(b, a);
+    }
+
+    function compareNewest(a, b) {
+      const timeDiff = new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      return timeDiff !== 0 ? timeDiff : compareNameAsc(a, b);
+    }
+
+    function isGlobalFilterActive() {
+      return state.category !== 'all' || Boolean(state.search);
+    }
+
+    function isInFolderView() {
+      return Boolean(state.currentFolderId) && !isGlobalFilterActive();
+    }
+
+    function getActiveSort() {
+      return isInFolderView() ? state.sortFolder : state.sortMain;
     }
 
     function showToast(message, type = 'success') {
@@ -1526,7 +1569,6 @@ export default {
       const baseUrl = getCleanBaseUrl();
       const totalParts = Math.ceil(file.size / MULTIPART_CHUNK_BYTES);
 
-      // 1. START
       updateUi(0, `Menyiapkan multipart upload (${totalParts} bagian)...`);
       const startRes = await fetch(`${baseUrl}/api/multipart/start`, {
         method: 'POST',
@@ -1554,7 +1596,6 @@ export default {
       const uploadedParts = [];
 
       try {
-        // 2. UPLOAD PARTS BERURUTAN (DENGAN RETRY HINGGA 3X)
         for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
           if (state.uploadCancelled) {
             const err = new Error('Upload dibatalkan.');
@@ -1610,7 +1651,6 @@ export default {
           uploadedParts.push({ partNumber: partResult.partNumber || partNumber, etag: partResult.etag });
         }
 
-        // 3. COMPLETE
         updateUi(99, `Menggabungkan ${totalParts} bagian di Cloudflare R2...`);
         const completeRes = await fetch(`${baseUrl}/api/multipart/complete`, {
           method: 'POST',
@@ -1720,10 +1760,8 @@ export default {
           const safeName = file.name.replace(/\s+/g, '-');
           try {
             if (file.size > MULTIPART_CHUNK_BYTES) {
-              // File > 10 MB -> otomatis Multipart Upload R2
               await uploadMultipartToWorker(file, safeName, targetFolderId, updateUi);
             } else {
-              // File <= 10 MB -> Upload langsung dengan progress asli
               let uploadUrl = `${getCleanBaseUrl()}/api/upload?name=${encodeURIComponent(safeName)}`;
               if (targetFolderId) uploadUrl += `&folderId=${encodeURIComponent(targetFolderId)}`;
 
@@ -1771,6 +1809,10 @@ export default {
     function enterFolder(folderId) {
       closeAllMenus();
       state.currentFolderId = folderId || null;
+      if (state.currentFolderId) {
+        // Khusus saat membuka folder, default selalu A - Z
+        state.sortFolder = 'az';
+      }
       state.category = 'all';
       state.search = '';
       document.getElementById('searchInput').value = '';
@@ -1781,7 +1823,11 @@ export default {
     function goUpFolder() {
       if (!state.currentFolderId) return;
       const cur = state.folders.find(f => f.id === state.currentFolderId);
-      state.currentFolderId = cur ? (cur.parentId || null) : null;
+      const nextParent = cur ? (cur.parentId || null) : null;
+      state.currentFolderId = nextParent;
+      if (nextParent) {
+        state.sortFolder = 'az';
+      }
       renderAll();
     }
 
@@ -1966,7 +2012,7 @@ export default {
       const walk = (parentId, depth) => {
         const children = state.folders
           .filter(f => (f.parentId || null) === parentId)
-          .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+          .sort(compareNameAsc);
         for (const child of children) {
           if (excludeFolderId && (child.id === excludeFolderId || isFolderDescendant(child.id, excludeFolderId))) {
             continue;
@@ -2393,12 +2439,8 @@ export default {
     }
 
     // =========================================================================
-    // 8. RENDER UI (BREADCRUMB, FOLDER & FILE)
+    // 8. RENDER UI (BREADCRUMB, SORTING, FOLDER & FILE)
     // =========================================================================
-    function isGlobalFilterActive() {
-      return state.category !== 'all' || Boolean(state.search);
-    }
-
     function renderBreadcrumb() {
       const bar = document.getElementById('breadcrumbBar');
       const trail = document.getElementById('breadcrumbTrail');
@@ -2433,14 +2475,20 @@ export default {
 
     function getVisibleFolders() {
       if (isGlobalFilterActive()) return [];
-      return state.folders
-        .filter(f => (f.parentId || null) === state.currentFolderId)
-        .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      const activeSort = getActiveSort();
+      const inFolder = isInFolderView();
+      const list = state.folders.filter(f => (f.parentId || null) === state.currentFolderId);
+
+      if (activeSort === 'za') return list.sort(compareNameDesc);
+      if (activeSort === 'newest' && inFolder) return list.sort(compareNewest);
+      // Di tampilan utama (default Terbaru) dan saat sort A-Z, folder tampil rapi A-Z
+      return list.sort(compareNameAsc);
     }
 
     function getVisibleFiles() {
       const globalMode = isGlobalFilterActive();
-      return state.files.filter(f => {
+      const activeSort = getActiveSort();
+      const list = state.files.filter(f => {
         if (globalMode) {
           if (state.category === 'starred' && !f.starred) return false;
           if (state.category !== 'all' && state.category !== 'starred' && f.category !== state.category) return false;
@@ -2448,12 +2496,20 @@ export default {
           return true;
         }
         return (f.folderId || null) === state.currentFolderId;
-      }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      });
+
+      if (activeSort === 'az') return list.sort(compareNameAsc);
+      if (activeSort === 'za') return list.sort(compareNameDesc);
+      return list.sort(compareNewest);
     }
 
     function renderAll() {
       updateStorageMenuBar();
       renderBreadcrumb();
+
+      // Sinkronkan dropdown sort dengan konteks aktif (Folder = A-Z, Tampilan Utama = Terbaru)
+      const sortSelect = document.getElementById('sortSelect');
+      if (sortSelect) sortSelect.value = getActiveSort();
 
       const starredCount = state.files.filter(f => f.starred).length;
       document.getElementById('storageSummary').textContent = `${state.folders.length} folder • ${state.files.length} file • ${starredCount} favorit`;
@@ -2740,6 +2796,17 @@ export default {
         enterFolder(crumb === 'root' ? null : crumb);
       });
       document.getElementById('goUpFolderBtn').addEventListener('click', goUpFolder);
+
+      // Dropdown Sortir (A-Z, Z-A, Terbaru)
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (isInFolderView()) {
+          state.sortFolder = val;
+        } else {
+          state.sortMain = val;
+        }
+        renderAll();
+      });
 
       // Modal Buat / Rename Folder
       document.getElementById('newFolderBtn').addEventListener('click', () => openFolderModal('create'));
