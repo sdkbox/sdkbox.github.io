@@ -144,10 +144,10 @@
       </div>
     </section>
 
-    <!-- Bar Pencarian + Tombol Upload (Sekaligus Drop Zone) -->
+    <!-- Bar Pencarian + Tombol Folder Baru + Tombol Upload (Sekaligus Drop Zone) -->
     <section id="dropZoneBar" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5 transition-all">
       <div class="flex items-center gap-2">
-        <div class="relative flex-1">
+        <div class="relative flex-1 min-w-0">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
             type="search"
@@ -156,6 +156,10 @@
             class="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-slate-100/80 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition"
           />
         </div>
+        <button id="newFolderBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-sm font-semibold shrink-0 transition cursor-pointer" title="Buat Folder Baru">
+          <i data-lucide="folder-plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Folder</span>
+        </button>
         <button id="uploadBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0 transition cursor-pointer">
           <i data-lucide="upload" class="w-4 h-4"></i>
           <span>Upload</span>
@@ -163,15 +167,21 @@
         <input type="file" id="hiddenFileInput" class="hidden" multiple />
       </div>
 
-      <!-- Progress Bar Upload -->
-      <div id="uploadProgressContainer" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-        <div class="flex items-center justify-between text-xs font-medium mb-1">
+      <!-- Progress Bar Upload (Real-Time + Multipart + Tombol Batal) -->
+      <div id="uploadProgressContainer" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs font-medium">
           <span id="uploadFileName" class="truncate text-slate-700 dark:text-slate-200">Mengunggah...</span>
-          <span id="uploadPercent" class="text-indigo-600 dark:text-indigo-400 font-semibold">0%</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="uploadPercent" class="text-indigo-600 dark:text-indigo-400 font-semibold">0%</span>
+            <button type="button" id="cancelUploadBtn" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer">
+              Batal
+            </button>
+          </div>
         </div>
-        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-          <div id="uploadProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="uploadProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
         </div>
+        <p id="uploadSubInfo" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
       </div>
     </section>
 
@@ -200,8 +210,17 @@
         </button>
       </div>
 
+      <!-- Breadcrumb Navigasi Folder -->
+      <div id="breadcrumbBar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+        <div id="breadcrumbTrail" class="flex items-center gap-1 overflow-x-auto text-xs font-medium min-w-0"></div>
+        <button id="goUpFolderBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Kembali</span>
+        </button>
+      </div>
+
       <div class="flex items-center justify-between gap-2">
-        <span id="storageSummary" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0 file • 0 favorit</span>
+        <span id="storageSummary" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0 folder • 0 file • 0 favorit</span>
         <div class="flex items-center bg-slate-200/70 dark:bg-slate-800 p-0.5 rounded-lg">
           <button id="gridViewBtn" class="p-1.5 rounded-md bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer" title="Tampilan Grid 2 Kolom" aria-label="Grid">
             <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
@@ -213,8 +232,8 @@
       </div>
     </section>
 
-    <!-- Daftar File -->
-    <section aria-label="Daftar File">
+    <!-- Daftar Folder & File -->
+    <section aria-label="Daftar File dan Folder">
       <div id="loadingState" class="hidden py-14 text-center">
         <div class="inline-block w-7 h-7 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5">Memuat file...</p>
@@ -224,8 +243,8 @@
         <div class="w-12 h-12 mx-auto rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2.5">
           <i data-lucide="folder-open" class="w-6 h-6"></i>
         </div>
-        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tidak ada file</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Unggah file baru atau ubah filter kategori dan pencarian.</p>
+        <p id="emptyStateTitle" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Folder ini kosong</p>
+        <p id="emptyStateSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Unggah file, buat folder baru, atau pindahkan file ke sini.</p>
       </div>
 
       <!-- GRID VIEW: 2 KOLOM PER BARIS -->
@@ -237,6 +256,57 @@
       </div>
     </section>
   </main>
+
+  <!-- MODAL BUAT / GANTI NAMA FOLDER -->
+  <div id="folderModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <h2 id="folderModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Buat Folder Baru</h2>
+        <button id="closeFolderModal" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="folderForm" class="p-5 space-y-4">
+        <div>
+          <label for="inputFolderName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Folder</label>
+          <input type="text" id="inputFolderName" required autocomplete="off" placeholder="Contoh: APK, Dokumen Kerja..." class="w-full px-3 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none" />
+          <p id="folderLocationHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="folderCancelBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" id="folderSubmitBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PINDAHKAN FILE / FOLDER -->
+  <div id="moveModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <div class="min-w-0 pr-2">
+          <h2 id="moveModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Pindahkan File</h2>
+          <p id="moveModalTargetName" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <button id="closeMoveModal" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3 overflow-y-auto flex-1 space-y-1" id="moveFolderList"></div>
+      <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-100 dark:border-slate-800">
+        <button type="button" id="moveCancelBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          Batal
+        </button>
+        <button type="button" id="moveConfirmBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
+          Pindahkan ke Sini
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL GANTI NAMA FILE -->
   <div id="renameModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true">
@@ -361,13 +431,13 @@
     </div>
   </div>
 
-  <!-- MODAL PRATINJAU FILE (DENGAN GANTI NAMA, UNDUH, HAPUS) -->
+  <!-- MODAL PRATINJAU FILE (GANTI NAMA, PINDAHKAN, UNDUH, HAPUS) -->
   <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
         <div class="min-w-0 pr-3">
           <h2 id="previewTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate">Pratinjau</h2>
-          <p id="previewMeta" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+          <p id="previewMeta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
         </div>
         <button id="closePreviewModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0" aria-label="Tutup">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -376,11 +446,15 @@
 
       <div id="previewContent" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950/60 min-h-[240px]"></div>
 
-      <!-- Bar Aksi Preview: Ganti Nama, Unduh, Hapus -->
-      <div class="grid grid-cols-3 gap-2 px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <!-- Bar Aksi Preview: Ganti Nama, Pindahkan, Unduh, Hapus -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
         <button id="previewRenameBtn" class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
           <span>Ganti Nama</span>
+        </button>
+        <button id="previewMoveBtn" class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/25 transition cursor-pointer">
+          <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
+          <span>Pindahkan</span>
         </button>
         <button id="previewDownloadBtn" class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -399,7 +473,7 @@
     <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Referensi Kode Cloudflare Worker (Lengkap)</h2>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Referensi Kode Cloudflare Worker (Multipart + Folder)</h2>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">Binding R2: <code>BUCKET</code> &bull; Variable: <code>AUTH_KEY</code></p>
         </div>
         <button id="closeWorkerGuideModal" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Tutup">
@@ -419,20 +493,59 @@ function jsonResponse(data, status, corsHeaders) {
 async function readMeta(bucket) {
   try {
     const obj = await bucket.get(META_KEY);
-    if (!obj) return { favorites: [] };
+    if (!obj) return { favorites: [], folders: [], fileFolders: {} };
     const parsed = await obj.json();
-    return { favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [] };
+    const favorites = Array.isArray(parsed.favorites) ? parsed.favorites : [];
+    const folders = Array.isArray(parsed.folders)
+      ? parsed.folders
+          .filter((f) =&gt; f &amp;&amp; f.id &amp;&amp; f.name)
+          .map((f) =&gt; ({
+            id: String(f.id),
+            name: String(f.name),
+            parentId: f.parentId ? String(f.parentId) : null,
+            createdAt: f.createdAt || new Date().toISOString(),
+          }))
+      : [];
+    const fileFolders =
+      parsed.fileFolders &amp;&amp; typeof parsed.fileFolders === "object" &amp;&amp; !Array.isArray(parsed.fileFolders)
+        ? { ...parsed.fileFolders }
+        : {};
+    return { favorites, folders, fileFolders };
   } catch {
-    return { favorites: [] };
+    return { favorites: [], folders: [], fileFolders: {} };
   }
 }
 
 async function writeMeta(bucket, meta) {
-  await bucket.put(META_KEY, JSON.stringify({
-    favorites: Array.from(new Set(meta.favorites || [])),
-  }), {
-    httpMetadata: { contentType: "application/json; charset=utf-8" },
-  });
+  const validFolderIds = new Set((meta.folders || []).map((f) =&gt; f.id));
+  const cleanFileFolders = {};
+  for (const [k, v] of Object.entries(meta.fileFolders || {})) {
+    if (v &amp;&amp; validFolderIds.has(v)) cleanFileFolders[k] = v;
+  }
+  await bucket.put(
+    META_KEY,
+    JSON.stringify({
+      favorites: Array.from(new Set(meta.favorites || [])),
+      folders: meta.folders || [],
+      fileFolders: cleanFileFolders,
+    }),
+    { httpMetadata: { contentType: "application/json; charset=utf-8" } }
+  );
+}
+
+function isDescendant(folders, candidateParentId, folderId) {
+  if (!candidateParentId) return false;
+  if (candidateParentId === folderId) return true;
+  const map = new Map(folders.map((f) =&gt; [f.id, f]));
+  const visited = new Set();
+  let cur = candidateParentId;
+  while (cur &amp;&amp; !visited.has(cur)) {
+    if (cur === folderId) return true;
+    visited.add(cur);
+    const node = map.get(cur);
+    cur = node ? node.parentId : null;
+  }
+  return false;
 }
 
 export default {
@@ -453,7 +566,7 @@ export default {
         status: "Worker aktif",
         bucket_terhubung: Boolean(env &amp;&amp; env.BUCKET),
         auth_key_aktif: Boolean(env &amp;&amp; env.AUTH_KEY),
-        fitur: ["list", "upload", "file", "download", "delete", "rename", "favorite"],
+        fitur: ["list", "upload", "multipart", "file", "download", "delete", "rename", "favorite", "folders"],
       }, 200, corsHeaders);
     }
 
@@ -475,26 +588,128 @@ export default {
         readMeta(env.BUCKET),
       ]);
       const favSet = new Set(meta.favorites);
+      const validFolderIds = new Set(meta.folders.map((f) =&gt; f.id));
       const files = (listed.objects || [])
         .filter((obj) =&gt; obj.key !== META_KEY)
-        .map((obj) =&gt; ({
-          key: obj.key,
-          size: obj.size,
-          uploaded: obj.uploaded,
-          starred: favSet.has(obj.key),
-        }));
+        .map((obj) =&gt; {
+          const rawFolderId = meta.fileFolders[obj.key] || null;
+          return {
+            key: obj.key,
+            size: obj.size,
+            uploaded: obj.uploaded,
+            starred: favSet.has(obj.key),
+            folderId: rawFolderId &amp;&amp; validFolderIds.has(rawFolderId) ? rawFolderId : null,
+          };
+        });
       files.sort((a, b) =&gt; new Date(b.uploaded) - new Date(a.uploaded));
-      return jsonResponse({ files, favorites: meta.favorites }, 200, corsHeaders);
+      return jsonResponse({
+        files,
+        favorites: meta.favorites,
+        folders: meta.folders,
+        fileFolders: meta.fileFolders,
+      }, 200, corsHeaders);
     }
 
     if (url.pathname === "/api/upload" &amp;&amp; request.method === "PUT") {
       const fileName = url.searchParams.get("name");
+      const folderId = url.searchParams.get("folderId") || "";
       if (!fileName || fileName === META_KEY) {
         return jsonResponse({ error: "Nama file tidak valid" }, 400, corsHeaders);
       }
       const contentType = request.headers.get("Content-Type") || "application/octet-stream";
       await env.BUCKET.put(fileName, request.body || "", { httpMetadata: { contentType } });
-      return jsonResponse({ success: true, key: fileName }, 200, corsHeaders);
+      if (folderId) {
+        const meta = await readMeta(env.BUCKET);
+        if (meta.folders.some((f) =&gt; f.id === folderId)) {
+          meta.fileFolders[fileName] = folderId;
+          await writeMeta(env.BUCKET, meta);
+        }
+      }
+      return jsonResponse({ success: true, key: fileName, folderId: folderId || null }, 200, corsHeaders);
+    }
+
+    if (url.pathname === "/api/multipart/start" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const fileName = String(body.name || "").trim();
+      const contentType = String(body.contentType || "application/octet-stream");
+      if (!fileName || fileName === META_KEY) {
+        return jsonResponse({ error: "Nama file tidak valid" }, 400, corsHeaders);
+      }
+      try {
+        const multipart = await env.BUCKET.createMultipartUpload(fileName, { httpMetadata: { contentType } });
+        return jsonResponse({ success: true, key: multipart.key, uploadId: multipart.uploadId }, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse({ error: "Gagal memulai multipart upload: " + err.message }, 500, corsHeaders);
+      }
+    }
+
+    if (url.pathname === "/api/multipart/part" &amp;&amp; request.method === "PUT") {
+      const fileName = url.searchParams.get("name") || "";
+      const uploadId = url.searchParams.get("uploadId") || "";
+      const partNumber = parseInt(url.searchParams.get("partNumber") || "0", 10);
+      if (!fileName || fileName === META_KEY || !uploadId || !partNumber || partNumber &lt; 1 || partNumber &gt; 10000) {
+        return jsonResponse({ error: "Parameter multipart tidak valid" }, 400, corsHeaders);
+      }
+      try {
+        const multipart = env.BUCKET.resumeMultipartUpload(fileName, uploadId);
+        const uploadedPart = await multipart.uploadPart(partNumber, request.body);
+        return jsonResponse({ success: true, partNumber: uploadedPart.partNumber, etag: uploadedPart.etag }, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse({ error: `Gagal unggah part ${partNumber}: ` + err.message }, 500, corsHeaders);
+      }
+    }
+
+    if (url.pathname === "/api/multipart/complete" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const fileName = String(body.name || "").trim();
+      const uploadId = String(body.uploadId || "").trim();
+      const folderId = body.folderId ? String(body.folderId) : "";
+      const parts = Array.isArray(body.parts) ? body.parts : [];
+      if (!fileName || fileName === META_KEY || !uploadId || !parts.length) {
+        return jsonResponse({ error: "Data penyelesaian multipart tidak lengkap" }, 400, corsHeaders);
+      }
+      try {
+        const sortedParts = parts
+          .map((p) =&gt; ({ partNumber: Number(p.partNumber), etag: String(p.etag) }))
+          .sort((a, b) =&gt; a.partNumber - b.partNumber);
+        const multipart = env.BUCKET.resumeMultipartUpload(fileName, uploadId);
+        await multipart.complete(sortedParts);
+        if (folderId) {
+          const meta = await readMeta(env.BUCKET);
+          if (meta.folders.some((f) =&gt; f.id === folderId)) {
+            meta.fileFolders[fileName] = folderId;
+            await writeMeta(env.BUCKET, meta);
+          }
+        }
+        return jsonResponse({ success: true, key: fileName, folderId: folderId || null }, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse({ error: "Gagal menggabungkan file: " + err.message }, 500, corsHeaders);
+      }
+    }
+
+    if (url.pathname === "/api/multipart/abort" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const fileName = String(body.name || "").trim();
+      const uploadId = String(body.uploadId || "").trim();
+      if (!fileName || !uploadId) {
+        return jsonResponse({ error: "Parameter abort tidak valid" }, 400, corsHeaders);
+      }
+      try {
+        const multipart = env.BUCKET.resumeMultipartUpload(fileName, uploadId);
+        await multipart.abort();
+        return jsonResponse({ success: true, aborted: true }, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse({ error: "Gagal membatalkan multipart: " + err.message }, 500, corsHeaders);
+      }
     }
 
     if (url.pathname === "/api/file" &amp;&amp; request.method === "GET") {
@@ -506,12 +721,8 @@ export default {
       if (!obj) return jsonResponse({ error: "File tidak ditemukan" }, 404, corsHeaders);
       const headers = new Headers(corsHeaders);
       obj.writeHttpMetadata(headers);
-      if (!headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/octet-stream");
-      }
-      if (typeof obj.size === "number") {
-        headers.set("Content-Length", String(obj.size));
-      }
+      if (!headers.has("Content-Type")) headers.set("Content-Type", "application/octet-stream");
+      if (typeof obj.size === "number") headers.set("Content-Length", String(obj.size));
       return new Response(obj.body, { headers });
     }
 
@@ -528,12 +739,8 @@ export default {
       if (!obj) return jsonResponse({ error: "File tidak ditemukan" }, 404, corsHeaders);
       const headers = new Headers(corsHeaders);
       obj.writeHttpMetadata(headers);
-      if (!headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/octet-stream");
-      }
-      if (typeof obj.size === "number") {
-        headers.set("Content-Length", String(obj.size));
-      }
+      if (!headers.has("Content-Type")) headers.set("Content-Type", "application/octet-stream");
+      if (typeof obj.size === "number") headers.set("Content-Length", String(obj.size));
       const safeAscii = fileName.replace(/["\\\r\n]/g, "_");
       headers.set(
         "Content-Disposition",
@@ -549,10 +756,16 @@ export default {
       }
       await env.BUCKET.delete(fileName);
       const meta = await readMeta(env.BUCKET);
+      let changed = false;
       if (meta.favorites.includes(fileName)) {
         meta.favorites = meta.favorites.filter((f) =&gt; f !== fileName);
-        await writeMeta(env.BUCKET, meta);
+        changed = true;
       }
+      if (meta.fileFolders[fileName]) {
+        delete meta.fileFolders[fileName];
+        changed = true;
+      }
+      if (changed) await writeMeta(env.BUCKET, meta);
       return jsonResponse({ success: true, deleted: fileName }, 200, corsHeaders);
     }
 
@@ -566,27 +779,28 @@ export default {
       if (!oldName || !newName || oldName === META_KEY || newName === META_KEY) {
         return jsonResponse({ error: "Nama file tidak valid" }, 400, corsHeaders);
       }
-      if (oldName === newName) {
-        return jsonResponse({ success: true, oldName, newName }, 200, corsHeaders);
-      }
+      if (oldName === newName) return jsonResponse({ success: true, oldName, newName }, 200, corsHeaders);
       const targetExists = await env.BUCKET.head(newName);
-      if (targetExists) {
-        return jsonResponse({ error: "Nama file baru sudah digunakan" }, 409, corsHeaders);
-      }
+      if (targetExists) return jsonResponse({ error: "Nama file baru sudah digunakan" }, 409, corsHeaders);
       const obj = await env.BUCKET.get(oldName);
-      if (!obj) {
-        return jsonResponse({ error: "File asal tidak ditemukan" }, 404, corsHeaders);
-      }
+      if (!obj) return jsonResponse({ error: "File asal tidak ditemukan" }, 404, corsHeaders);
       await env.BUCKET.put(newName, obj.body, {
         httpMetadata: obj.httpMetadata,
         customMetadata: obj.customMetadata,
       });
       await env.BUCKET.delete(oldName);
       const meta = await readMeta(env.BUCKET);
+      let changed = false;
       if (meta.favorites.includes(oldName)) {
         meta.favorites = meta.favorites.map((f) =&gt; (f === oldName ? newName : f));
-        await writeMeta(env.BUCKET, meta);
+        changed = true;
       }
+      if (meta.fileFolders[oldName]) {
+        meta.fileFolders[newName] = meta.fileFolders[oldName];
+        delete meta.fileFolders[oldName];
+        changed = true;
+      }
+      if (changed) await writeMeta(env.BUCKET, meta);
       return jsonResponse({ success: true, oldName, newName }, 200, corsHeaders);
     }
 
@@ -596,21 +810,123 @@ export default {
         return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
       }
       const name = String(body.name || "").trim();
-      if (!name || name === META_KEY) {
-        return jsonResponse({ error: "Nama file tidak valid" }, 400, corsHeaders);
-      }
+      if (!name || name === META_KEY) return jsonResponse({ error: "Nama file tidak valid" }, 400, corsHeaders);
       const meta = await readMeta(env.BUCKET);
       const exists = meta.favorites.includes(name);
       const nextStarred = typeof body.starred === "boolean" ? body.starred : !exists;
       if (nextStarred &amp;&amp; !exists) meta.favorites.push(name);
       else if (!nextStarred &amp;&amp; exists) meta.favorites = meta.favorites.filter((f) =&gt; f !== name);
       await writeMeta(env.BUCKET, meta);
-      return jsonResponse({
-        success: true,
+      return jsonResponse({ success: true, name, starred: nextStarred, favorites: meta.favorites }, 200, corsHeaders);
+    }
+
+    if (url.pathname === "/api/folder/create" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const name = String(body.name || "").trim().replace(/[\\/]/g, "-");
+      const parentId = body.parentId ? String(body.parentId) : null;
+      if (!name) return jsonResponse({ error: "Nama folder tidak boleh kosong" }, 400, corsHeaders);
+      const meta = await readMeta(env.BUCKET);
+      if (parentId &amp;&amp; !meta.folders.some((f) =&gt; f.id === parentId)) {
+        return jsonResponse({ error: "Folder induk tidak ditemukan" }, 404, corsHeaders);
+      }
+      const dup = meta.folders.some((f) =&gt; (f.parentId || null) === parentId &amp;&amp; f.name.toLowerCase() === name.toLowerCase());
+      if (dup) return jsonResponse({ error: "Folder dengan nama tersebut sudah ada di sini" }, 409, corsHeaders);
+      const folder = {
+        id: `fld_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         name,
-        starred: nextStarred,
-        favorites: meta.favorites,
-      }, 200, corsHeaders);
+        parentId,
+        createdAt: new Date().toISOString(),
+      };
+      meta.folders.push(folder);
+      await writeMeta(env.BUCKET, meta);
+      return jsonResponse({ success: true, folder, folders: meta.folders }, 200, corsHeaders);
+    }
+
+    if (url.pathname === "/api/folder/rename" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const id = String(body.id || "").trim();
+      const name = String(body.name || "").trim().replace(/[\\/]/g, "-");
+      if (!id || !name) return jsonResponse({ error: "Data folder tidak valid" }, 400, corsHeaders);
+      const meta = await readMeta(env.BUCKET);
+      const folder = meta.folders.find((f) =&gt; f.id === id);
+      if (!folder) return jsonResponse({ error: "Folder tidak ditemukan" }, 404, corsHeaders);
+      const dup = meta.folders.some((f) =&gt; f.id !== id &amp;&amp; (f.parentId || null) === (folder.parentId || null) &amp;&amp; f.name.toLowerCase() === name.toLowerCase());
+      if (dup) return jsonResponse({ error: "Nama folder sudah digunakan di lokasi ini" }, 409, corsHeaders);
+      folder.name = name;
+      await writeMeta(env.BUCKET, meta);
+      return jsonResponse({ success: true, folder, folders: meta.folders }, 200, corsHeaders);
+    }
+
+    if (url.pathname === "/api/folder/move" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const id = String(body.id || "").trim();
+      const targetParentId = body.parentId ? String(body.parentId) : null;
+      if (!id) return jsonResponse({ error: "ID folder tidak valid" }, 400, corsHeaders);
+      const meta = await readMeta(env.BUCKET);
+      const folder = meta.folders.find((f) =&gt; f.id === id);
+      if (!folder) return jsonResponse({ error: "Folder tidak ditemukan" }, 404, corsHeaders);
+      if (targetParentId &amp;&amp; !meta.folders.some((f) =&gt; f.id === targetParentId)) {
+        return jsonResponse({ error: "Folder tujuan tidak ditemukan" }, 404, corsHeaders);
+      }
+      if (isDescendant(meta.folders, targetParentId, id)) {
+        return jsonResponse({ error: "Tidak dapat memindahkan folder ke dalam dirinya sendiri atau subfoldernya" }, 400, corsHeaders);
+      }
+      const dup = meta.folders.some((f) =&gt; f.id !== id &amp;&amp; (f.parentId || null) === targetParentId &amp;&amp; f.name.toLowerCase() === folder.name.toLowerCase());
+      if (dup) return jsonResponse({ error: "Folder dengan nama sama sudah ada di tujuan" }, 409, corsHeaders);
+      folder.parentId = targetParentId;
+      await writeMeta(env.BUCKET, meta);
+      return jsonResponse({ success: true, folder, folders: meta.folders }, 200, corsHeaders);
+    }
+
+    if (url.pathname === "/api/folder/delete" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const id = String(body.id || "").trim();
+      if (!id) return jsonResponse({ error: "ID folder tidak valid" }, 400, corsHeaders);
+      const meta = await readMeta(env.BUCKET);
+      const target = meta.folders.find((f) =&gt; f.id === id);
+      if (!target) return jsonResponse({ error: "Folder tidak ditemukan" }, 404, corsHeaders);
+      const fallbackParent = target.parentId || null;
+      meta.folders = meta.folders
+        .filter((f) =&gt; f.id !== id)
+        .map((f) =&gt; (f.parentId === id ? { ...f, parentId: fallbackParent } : f));
+      for (const [fileName, fId] of Object.entries(meta.fileFolders)) {
+        if (fId === id) {
+          if (fallbackParent) meta.fileFolders[fileName] = fallbackParent;
+          else delete meta.fileFolders[fileName];
+        }
+      }
+      await writeMeta(env.BUCKET, meta);
+      return jsonResponse({ success: true, deletedId: id, folders: meta.folders, fileFolders: meta.fileFolders }, 200, corsHeaders);
+    }
+
+    if (url.pathname === "/api/file/move" &amp;&amp; request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: "Format JSON tidak valid" }, 400, corsHeaders);
+      }
+      const name = String(body.name || "").trim();
+      const folderId = body.folderId ? String(body.folderId) : null;
+      if (!name || name === META_KEY) return jsonResponse({ error: "Nama file tidak valid" }, 400, corsHeaders);
+      const meta = await readMeta(env.BUCKET);
+      if (folderId &amp;&amp; !meta.folders.some((f) =&gt; f.id === folderId)) {
+        return jsonResponse({ error: "Folder tujuan tidak ditemukan" }, 404, corsHeaders);
+      }
+      if (folderId) meta.fileFolders[name] = folderId;
+      else delete meta.fileFolders[name];
+      await writeMeta(env.BUCKET, meta);
+      return jsonResponse({ success: true, name, folderId, fileFolders: meta.fileFolders }, 200, corsHeaders);
     }
 
     return jsonResponse({ error: "Endpoint tidak ditemukan" }, 404, corsHeaders);
@@ -633,7 +949,10 @@ export default {
     // =========================================================================
     // 1. KONFIGURASI & STATE
     // =========================================================================
-    const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB
+    const MAX_WORKER_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB via Multipart R2
+    const MAX_SUPABASE_UPLOAD_BYTES = 50 * 1024 * 1024;     // 50 MB (batas paket gratis Supabase)
+    const MULTIPART_CHUNK_BYTES = 10 * 1024 * 1024;         // 10 MB per part (minimal R2 = 5 MB)
+    const PART_MAX_RETRIES = 3;
     const DEFAULT_ADMIN_PIN = '123456';
 
     const PERMANENT_CONFIG = {
@@ -656,8 +975,10 @@ export default {
 
     const state = {
       files: [],
-      category: 'all', // all | starred | image | document | video | other
-      view: 'grid',    // grid | list
+      folders: [],
+      currentFolderId: null,
+      category: 'all',
+      view: 'grid',
       search: '',
       provider: 'worker',
       isOfflineFallback: false,
@@ -665,7 +986,15 @@ export default {
       supabaseClient: null,
       previewFile: null,
       renameTargetId: null,
+      folderModalMode: 'create',
+      folderTargetId: null,
+      moveItemType: 'file',
+      moveItemId: null,
+      moveSelectedParentId: null,
       pinBuffer: '',
+      isUploading: false,
+      uploadCancelled: false,
+      activeXhr: null,
       config: {
         url: localStorage.getItem('cloudku_url') || PERMANENT_CONFIG.url,
         key: localStorage.getItem('cloudku_key') || PERMANENT_CONFIG.key,
@@ -675,7 +1004,7 @@ export default {
     };
 
     // =========================================================================
-    // 2. HELPER
+    // 2. HELPER & METADATA LOKAL
     // =========================================================================
     function refreshIcons(nodes) {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -697,8 +1026,34 @@ export default {
     }
 
     function saveLocalStarredNames() {
-      const starredNames = state.files.filter(f => f.starred).map(f => f.name);
-      localStorage.setItem('cloudku_starred', JSON.stringify(starredNames));
+      localStorage.setItem('cloudku_starred', JSON.stringify(state.files.filter(f => f.starred).map(f => f.name)));
+    }
+
+    function getLocalFolders() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('cloudku_folders') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getLocalFileFolders() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('cloudku_file_folders') || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalFolderState() {
+      localStorage.setItem('cloudku_folders', JSON.stringify(state.folders));
+      const map = {};
+      state.files.forEach(f => {
+        if (f.folderId) map[f.name] = f.folderId;
+      });
+      localStorage.setItem('cloudku_file_folders', JSON.stringify(map));
     }
 
     function getCleanBaseUrl() {
@@ -771,6 +1126,48 @@ export default {
       return map[category] || map.other;
     }
 
+    function getFolderPath(folderId) {
+      const path = [];
+      const map = new Map(state.folders.map(f => [f.id, f]));
+      const visited = new Set();
+      let cur = folderId;
+      while (cur && !visited.has(cur)) {
+        const node = map.get(cur);
+        if (!node) break;
+        visited.add(cur);
+        path.unshift(node);
+        cur = node.parentId || null;
+      }
+      return path;
+    }
+
+    function getFolderPathText(folderId) {
+      if (!folderId) return 'Beranda';
+      const path = getFolderPath(folderId);
+      return path.length ? ['Beranda', ...path.map(f => f.name)].join(' / ') : 'Beranda';
+    }
+
+    function isFolderDescendant(candidateParentId, folderId) {
+      if (!candidateParentId || !folderId) return false;
+      if (candidateParentId === folderId) return true;
+      const map = new Map(state.folders.map(f => [f.id, f]));
+      const visited = new Set();
+      let cur = candidateParentId;
+      while (cur && !visited.has(cur)) {
+        if (cur === folderId) return true;
+        visited.add(cur);
+        const node = map.get(cur);
+        cur = node ? (node.parentId || null) : null;
+      }
+      return false;
+    }
+
+    function countFolderItems(folderId) {
+      const subCount = state.folders.filter(f => (f.parentId || null) === folderId).length;
+      const fileCount = state.files.filter(f => (f.folderId || null) === folderId).length;
+      return { subCount, fileCount, total: subCount + fileCount };
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const styles = {
@@ -786,11 +1183,11 @@ export default {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.2s ease';
         setTimeout(() => toast.remove(), 200);
-      }, 3000);
+      }, 3200);
     }
 
-    function closeAllFileMenus() {
-      document.querySelectorAll('.file-menu').forEach(m => m.classList.add('hidden'));
+    function closeAllMenus() {
+      document.querySelectorAll('.item-menu').forEach(m => m.classList.add('hidden'));
     }
 
     function updateCategoryButtonsUI() {
@@ -845,9 +1242,7 @@ export default {
       loginBtn.classList.toggle('hidden', state.isAdmin);
       controls.classList.toggle('hidden', !state.isAdmin);
       controls.classList.toggle('flex', state.isAdmin);
-      if (bannerWorkerBtn) {
-        bannerWorkerBtn.classList.toggle('hidden', !state.isAdmin);
-      }
+      if (bannerWorkerBtn) bannerWorkerBtn.classList.toggle('hidden', !state.isAdmin);
     }
 
     function updatePinDisplay() {
@@ -899,10 +1294,7 @@ export default {
     }
 
     function openSettings() {
-      if (!state.isAdmin) {
-        openPinModal();
-        return;
-      }
+      if (!state.isAdmin) { openPinModal(); return; }
       document.getElementById('inputCloudUrl').value = state.config.url;
       document.getElementById('inputCloudKey').value = state.config.key;
       document.getElementById('inputCloudKey').type = 'password';
@@ -921,10 +1313,7 @@ export default {
     }
 
     function openWorkerGuide() {
-      if (!state.isAdmin) {
-        openPinModal();
-        return;
-      }
+      if (!state.isAdmin) { openPinModal(); return; }
       const modal = document.getElementById('workerGuideModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -937,7 +1326,7 @@ export default {
     }
 
     // =========================================================================
-    // 4. INTEGRASI CLOUD (CLOUDFLARE WORKER & SUPABASE)
+    // 4. INTEGRASI CLOUD & MULTIPART UPLOAD
     // =========================================================================
     function updateConnectionBadge(connected, label = 'Cloud Permanen') {
       const dot = document.getElementById('connectionDot');
@@ -989,13 +1378,25 @@ export default {
         const payload = await res.json();
         const rawList = Array.isArray(payload) ? payload : (payload.files || payload.objects || payload.data || []);
         const hasCloudFavorites = Array.isArray(payload.favorites);
+        const hasCloudFolders = Array.isArray(payload.folders);
         const favSet = new Set(hasCloudFavorites ? payload.favorites : getLocalStarredNames());
+
+        state.folders = hasCloudFolders ? payload.folders : getLocalFolders();
+        const fileFoldersMap = (payload.fileFolders && typeof payload.fileFolders === 'object')
+          ? payload.fileFolders
+          : getLocalFileFolders();
+        const validFolderIds = new Set(state.folders.map(f => f.id));
+
+        if (state.currentFolderId && !validFolderIds.has(state.currentFolderId)) {
+          state.currentFolderId = null;
+        }
 
         state.isOfflineFallback = false;
         state.files = rawList.map((item, idx) => {
           const name = String(item.key || item.name || item.filename || `file-${idx}`);
           const mime = String(item.type || item.contentType || (item.httpMetadata && item.httpMetadata.contentType) || '');
           const isStarred = typeof item.starred === 'boolean' ? item.starred : favSet.has(name);
+          const rawFolderId = item.folderId !== undefined ? item.folderId : (fileFoldersMap[name] || null);
           return {
             id: String(item.id || name),
             name,
@@ -1004,14 +1405,17 @@ export default {
             category: detectCategory(name, mime),
             createdAt: item.uploaded || item.createdAt || item.created_at || new Date().toISOString(),
             starred: isStarred,
+            folderId: rawFolderId && validFolderIds.has(rawFolderId) ? rawFolderId : null,
             url: item.url || buildWorkerFileUrl(name),
           };
         });
 
         saveLocalStarredNames();
+        saveLocalFolderState();
         updateConnectionBadge(true, 'Cloud Permanen');
       } catch (err) {
         state.isOfflineFallback = true;
+        if (!state.folders.length) state.folders = getLocalFolders();
         updateConnectionBadge(false);
         showToast('Worker tidak terjangkau: ' + err.message, 'error');
       } finally {
@@ -1030,12 +1434,17 @@ export default {
         if (error) throw error;
 
         const starredSet = new Set(getLocalStarredNames());
+        state.folders = getLocalFolders();
+        const fileFoldersMap = getLocalFileFolders();
+        const validFolderIds = new Set(state.folders.map(f => f.id));
+
         state.isOfflineFallback = false;
         state.files = (data || [])
           .filter(item => item.name !== '.emptyFolderPlaceholder')
           .map(item => {
             const mime = (item.metadata && item.metadata.mimetype) || '';
             const { data: pubData } = state.supabaseClient.storage.from(state.config.bucket).getPublicUrl(item.name);
+            const rawFolderId = fileFoldersMap[item.name] || null;
             return {
               id: String(item.id || item.name),
               name: item.name,
@@ -1044,6 +1453,7 @@ export default {
               category: detectCategory(item.name, mime),
               createdAt: item.created_at || new Date().toISOString(),
               starred: starredSet.has(item.name),
+              folderId: rawFolderId && validFolderIds.has(rawFolderId) ? rawFolderId : null,
               url: (pubData && pubData.publicUrl) || null,
             };
           });
@@ -1057,34 +1467,235 @@ export default {
       }
     }
 
+    function uploadWithXhr(url, body, headers, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        state.activeXhr = xhr;
+        xhr.open('PUT', url, true);
+        Object.entries(headers || {}).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && typeof onProgress === 'function') {
+            onProgress(e.loaded, e.total);
+          }
+        };
+
+        xhr.onload = () => {
+          state.activeXhr = null;
+          let json = null;
+          try { json = JSON.parse(xhr.responseText || '{}'); } catch {}
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(json || {});
+          } else {
+            const msg = (json && json.error) ? json.error : `HTTP ${xhr.status}`;
+            const err = new Error(msg);
+            err.status = xhr.status;
+            reject(err);
+          }
+        };
+
+        xhr.onerror = () => {
+          state.activeXhr = null;
+          reject(new Error('Koneksi jaringan terputus.'));
+        };
+
+        xhr.onabort = () => {
+          state.activeXhr = null;
+          const err = new Error('Upload dibatalkan.');
+          err.isAbort = true;
+          reject(err);
+        };
+
+        xhr.send(body);
+      });
+    }
+
+    async function abortMultipartOnServer(fileName, uploadId) {
+      if (!fileName || !uploadId) return;
+      try {
+        await fetch(`${getCleanBaseUrl()}/api/multipart/abort`, {
+          method: 'POST',
+          mode: 'cors',
+          headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ name: fileName, uploadId }),
+        });
+      } catch {}
+    }
+
+    async function uploadMultipartToWorker(file, safeName, targetFolderId, updateUi) {
+      const baseUrl = getCleanBaseUrl();
+      const totalParts = Math.ceil(file.size / MULTIPART_CHUNK_BYTES);
+
+      // 1. START
+      updateUi(0, `Menyiapkan multipart upload (${totalParts} bagian)...`);
+      const startRes = await fetch(`${baseUrl}/api/multipart/start`, {
+        method: 'POST',
+        mode: 'cors',
+        headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          name: safeName,
+          contentType: file.type || 'application/octet-stream',
+        }),
+      });
+
+      if (startRes.status === 404) {
+        throw new Error('Endpoint multipart belum aktif. Deploy ulang kode Worker terbaru di Mode Admin.');
+      }
+      if (!startRes.ok) {
+        let msg = `HTTP ${startRes.status}`;
+        try { const j = await startRes.json(); if (j && j.error) msg = j.error; } catch {}
+        throw new Error(msg);
+      }
+
+      const startData = await startRes.json();
+      const uploadId = startData.uploadId;
+      if (!uploadId) throw new Error('Worker tidak mengembalikan uploadId.');
+
+      const uploadedParts = [];
+
+      try {
+        // 2. UPLOAD PARTS BERURUTAN (DENGAN RETRY HINGGA 3X)
+        for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
+          if (state.uploadCancelled) {
+            const err = new Error('Upload dibatalkan.');
+            err.isAbort = true;
+            throw err;
+          }
+
+          const startByte = (partNumber - 1) * MULTIPART_CHUNK_BYTES;
+          const endByte = Math.min(startByte + MULTIPART_CHUNK_BYTES, file.size);
+          const chunk = file.slice(startByte, endByte);
+          const partUrl = `${baseUrl}/api/multipart/part?name=${encodeURIComponent(safeName)}&uploadId=${encodeURIComponent(uploadId)}&partNumber=${partNumber}`;
+
+          let partResult = null;
+          let lastErr = null;
+
+          for (let attempt = 1; attempt <= PART_MAX_RETRIES; attempt++) {
+            if (state.uploadCancelled) {
+              const err = new Error('Upload dibatalkan.');
+              err.isAbort = true;
+              throw err;
+            }
+            try {
+              const retryNote = attempt > 1 ? ` (ulang ${attempt}/${PART_MAX_RETRIES})` : '';
+              partResult = await uploadWithXhr(
+                partUrl,
+                chunk,
+                getWorkerHeaders({ 'Content-Type': 'application/octet-stream' }),
+                (loaded) => {
+                  const totalLoaded = Math.min(file.size, startByte + loaded);
+                  const pct = Math.round((totalLoaded / file.size) * 98);
+                  updateUi(
+                    pct,
+                    `Bagian ${partNumber}/${totalParts}${retryNote} • ${formatBytes(totalLoaded)} / ${formatBytes(file.size)}`
+                  );
+                }
+              );
+              lastErr = null;
+              break;
+            } catch (err) {
+              lastErr = err;
+              if (err.isAbort || state.uploadCancelled) throw err;
+              if (attempt < PART_MAX_RETRIES) {
+                updateUi(
+                  Math.round((startByte / file.size) * 98),
+                  `Bagian ${partNumber}/${totalParts} gagal, mencoba ulang...`
+                );
+                await new Promise(r => setTimeout(r, 1000 * attempt));
+              }
+            }
+          }
+
+          if (lastErr) throw lastErr;
+          uploadedParts.push({ partNumber: partResult.partNumber || partNumber, etag: partResult.etag });
+        }
+
+        // 3. COMPLETE
+        updateUi(99, `Menggabungkan ${totalParts} bagian di Cloudflare R2...`);
+        const completeRes = await fetch(`${baseUrl}/api/multipart/complete`, {
+          method: 'POST',
+          mode: 'cors',
+          headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            name: safeName,
+            uploadId,
+            parts: uploadedParts,
+            folderId: targetFolderId || null,
+          }),
+        });
+
+        if (!completeRes.ok) {
+          let msg = `HTTP ${completeRes.status}`;
+          try { const j = await completeRes.json(); if (j && j.error) msg = j.error; } catch {}
+          throw new Error(msg);
+        }
+
+        updateUi(100, `Selesai • ${formatBytes(file.size)}`);
+      } catch (err) {
+        await abortMultipartOnServer(safeName, uploadId);
+        throw err;
+      }
+    }
+
     async function handleFileUpload(fileList) {
       const files = Array.from(fileList || []);
       if (!files.length) return;
+      if (state.isUploading) {
+        showToast('Tunggu upload yang sedang berjalan selesai.', 'info');
+        return;
+      }
 
+      state.isUploading = true;
+      state.uploadCancelled = false;
+
+      const targetFolderId = state.category === 'all' ? state.currentFolderId : null;
       const wrap = document.getElementById('uploadProgressContainer');
       const bar = document.getElementById('uploadProgressBar');
       const nameEl = document.getElementById('uploadFileName');
       const pctEl = document.getElementById('uploadPercent');
+      const subEl = document.getElementById('uploadSubInfo');
+      const uploadBtn = document.getElementById('uploadBtn');
+
       wrap.classList.remove('hidden');
+      uploadBtn.disabled = true;
+      uploadBtn.classList.add('opacity-60');
+
+      const updateUi = (pct, subText) => {
+        const clamped = Math.max(0, Math.min(100, pct));
+        bar.style.width = `${clamped}%`;
+        pctEl.textContent = `${clamped}%`;
+        subEl.textContent = subText || '';
+      };
 
       for (let i = 0; i < files.length; i++) {
+        if (state.uploadCancelled) break;
         const file = files[i];
-        if (file.size > MAX_UPLOAD_BYTES) {
-          showToast(`"${file.name}" melebihi 50 MB.`, 'error');
+        const queuePrefix = files.length > 1 ? `[${i + 1}/${files.length}] ` : '';
+
+        if (state.provider === 'supabase' && file.size > MAX_SUPABASE_UPLOAD_BYTES) {
+          showToast(`"${file.name}" melebihi batas 50 MB Supabase.`, 'error');
+          continue;
+        }
+        if (state.provider === 'worker' && file.size > MAX_WORKER_UPLOAD_BYTES) {
+          showToast(`"${file.name}" melebihi batas 5 GB.`, 'error');
           continue;
         }
 
-        nameEl.textContent = `Mengunggah: ${file.name}`;
-        bar.style.width = '35%';
-        pctEl.textContent = '35%';
+        nameEl.textContent = `${queuePrefix}Mengunggah: ${file.name}`;
+        updateUi(0, `0 B / ${formatBytes(file.size)}`);
 
         if (state.provider === 'supabase' && state.supabaseClient) {
           try {
+            updateUi(35, `Mengirim ke Supabase (${formatBytes(file.size)})...`);
             const uniqueName = `${Date.now()}_${file.name.replace(/\s+/g, '-')}`;
             const { error } = await state.supabaseClient.storage.from(state.config.bucket).upload(uniqueName, file, { upsert: false });
             if (error) throw error;
-            bar.style.width = '100%';
-            pctEl.textContent = '100%';
+            if (targetFolderId) {
+              const map = getLocalFileFolders();
+              map[uniqueName] = targetFolderId;
+              localStorage.setItem('cloudku_file_folders', JSON.stringify(map));
+            }
+            updateUi(100, `Selesai • ${formatBytes(file.size)}`);
             showToast(`"${file.name}" berhasil diunggah.`);
           } catch (err) {
             showToast(`Gagal unggah "${file.name}": ${err.message}`, 'error');
@@ -1098,34 +1709,41 @@ export default {
             category: detectCategory(file.name, file.type),
             createdAt: new Date().toISOString(),
             starred: false,
+            folderId: targetFolderId,
             url: URL.createObjectURL(file),
             isLocal: true,
           });
-          bar.style.width = '100%';
-          pctEl.textContent = '100%';
+          saveLocalFolderState();
+          updateUi(100, `Disimpan di Mode Lokal • ${formatBytes(file.size)}`);
           showToast(`"${file.name}" disimpan lokal.`, 'info');
         } else {
+          const safeName = file.name.replace(/\s+/g, '-');
           try {
-            const baseUrl = getCleanBaseUrl();
-            const safeName = file.name.replace(/\s+/g, '-');
-            bar.style.width = '65%';
-            pctEl.textContent = '65%';
+            if (file.size > MULTIPART_CHUNK_BYTES) {
+              // File > 10 MB -> otomatis Multipart Upload R2
+              await uploadMultipartToWorker(file, safeName, targetFolderId, updateUi);
+            } else {
+              // File <= 10 MB -> Upload langsung dengan progress asli
+              let uploadUrl = `${getCleanBaseUrl()}/api/upload?name=${encodeURIComponent(safeName)}`;
+              if (targetFolderId) uploadUrl += `&folderId=${encodeURIComponent(targetFolderId)}`;
 
-            const res = await fetch(`${baseUrl}/api/upload?name=${encodeURIComponent(safeName)}`, {
-              method: 'PUT',
-              mode: 'cors',
-              headers: getWorkerHeaders({ 'Content-Type': file.type || 'application/octet-stream' }),
-              body: file,
-            });
-            if (!res.ok) {
-              let msg = `HTTP ${res.status}`;
-              try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
-              throw new Error(msg);
+              await uploadWithXhr(
+                uploadUrl,
+                file,
+                getWorkerHeaders({ 'Content-Type': file.type || 'application/octet-stream' }),
+                (loaded, total) => {
+                  const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
+                  updateUi(pct, `${formatBytes(loaded)} / ${formatBytes(total)}`);
+                }
+              );
+              updateUi(100, `Selesai • ${formatBytes(file.size)}`);
             }
-            bar.style.width = '100%';
-            pctEl.textContent = '100%';
             showToast(`"${file.name}" berhasil diunggah.`);
           } catch (err) {
+            if (err.isAbort || state.uploadCancelled) {
+              showToast(`Upload "${file.name}" dibatalkan.`, 'info');
+              break;
+            }
             showToast(`Gagal unggah "${file.name}": ${err.message}`, 'error');
           }
         }
@@ -1134,14 +1752,372 @@ export default {
       setTimeout(async () => {
         wrap.classList.add('hidden');
         bar.style.width = '0%';
+        subEl.textContent = '';
+        uploadBtn.disabled = false;
+        uploadBtn.classList.remove('opacity-60');
+        state.isUploading = false;
+        state.uploadCancelled = false;
+        state.activeXhr = null;
+
         if (state.isOfflineFallback) renderAll();
         else if (state.provider === 'supabase') await loadFilesFromSupabase();
         else await loadFilesFromWorker();
-      }, 400);
+      }, 350);
     }
 
     // =========================================================================
-    // 5. AKSI FILE (FAVORIT CLOUD, GANTI NAMA CLOUD, PRATINJAU, UNDUH LANGSUNG, HAPUS)
+    // 5. AKSI FOLDER VIRTUAL (BUAT, RENAME, PINDAH, HAPUS, NAVIGASI)
+    // =========================================================================
+    function enterFolder(folderId) {
+      closeAllMenus();
+      state.currentFolderId = folderId || null;
+      state.category = 'all';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      updateCategoryButtonsUI();
+      renderAll();
+    }
+
+    function goUpFolder() {
+      if (!state.currentFolderId) return;
+      const cur = state.folders.find(f => f.id === state.currentFolderId);
+      state.currentFolderId = cur ? (cur.parentId || null) : null;
+      renderAll();
+    }
+
+    function openFolderModal(mode, folderId = null) {
+      closeAllMenus();
+      state.folderModalMode = mode;
+      state.folderTargetId = folderId;
+
+      const titleEl = document.getElementById('folderModalTitle');
+      const inputEl = document.getElementById('inputFolderName');
+      const hintEl = document.getElementById('folderLocationHint');
+
+      if (mode === 'rename' && folderId) {
+        const folder = state.folders.find(f => f.id === folderId);
+        if (!folder) return;
+        titleEl.textContent = 'Ganti Nama Folder';
+        inputEl.value = folder.name;
+        hintEl.textContent = `Lokasi: ${getFolderPathText(folder.parentId || null)}`;
+      } else {
+        titleEl.textContent = 'Buat Folder Baru';
+        inputEl.value = '';
+        const targetParent = state.category === 'all' ? state.currentFolderId : null;
+        hintEl.textContent = `Akan dibuat di: ${getFolderPathText(targetParent)}`;
+      }
+
+      const modal = document.getElementById('folderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => { inputEl.focus(); inputEl.select(); }, 30);
+    }
+
+    function closeFolderModal() {
+      const modal = document.getElementById('folderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.folderTargetId = null;
+    }
+
+    async function submitFolderForm(rawName) {
+      const name = String(rawName || '').trim().replace(/[\\/]/g, '-');
+      if (!name) {
+        showToast('Nama folder tidak boleh kosong.', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('folderSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan...';
+
+      try {
+        if (state.folderModalMode === 'create') {
+          const parentId = state.category === 'all' ? state.currentFolderId : null;
+          if (state.provider === 'worker' && !state.isOfflineFallback) {
+            const res = await fetch(`${getCleanBaseUrl()}/api/folder/create`, {
+              method: 'POST',
+              mode: 'cors',
+              headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ name, parentId }),
+            });
+            if (res.status === 404) throw new Error('Deploy ulang kode Worker terbaru di Mode Admin agar folder aktif.');
+            if (!res.ok) {
+              let msg = `HTTP ${res.status}`;
+              try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
+              throw new Error(msg);
+            }
+            const data = await res.json();
+            if (Array.isArray(data.folders)) state.folders = data.folders;
+            else if (data.folder) state.folders.push(data.folder);
+          } else {
+            const dup = state.folders.some(f => (f.parentId || null) === parentId && f.name.toLowerCase() === name.toLowerCase());
+            if (dup) throw new Error('Folder dengan nama tersebut sudah ada di sini.');
+            state.folders.push({
+              id: `fld_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              name,
+              parentId,
+              createdAt: new Date().toISOString(),
+            });
+          }
+          saveLocalFolderState();
+          if (state.category !== 'all') {
+            state.category = 'all';
+            state.currentFolderId = null;
+            updateCategoryButtonsUI();
+          }
+          showToast(`Folder "${name}" berhasil dibuat.`);
+        } else if (state.folderModalMode === 'rename' && state.folderTargetId) {
+          const folder = state.folders.find(f => f.id === state.folderTargetId);
+          if (!folder) return;
+          if (folder.name === name) { closeFolderModal(); return; }
+
+          if (state.provider === 'worker' && !state.isOfflineFallback) {
+            const res = await fetch(`${getCleanBaseUrl()}/api/folder/rename`, {
+              method: 'POST',
+              mode: 'cors',
+              headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ id: folder.id, name }),
+            });
+            if (res.status === 404) throw new Error('Deploy ulang kode Worker terbaru di Mode Admin.');
+            if (!res.ok) {
+              let msg = `HTTP ${res.status}`;
+              try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
+              throw new Error(msg);
+            }
+            const data = await res.json();
+            if (Array.isArray(data.folders)) state.folders = data.folders;
+            else folder.name = name;
+          } else {
+            const dup = state.folders.some(f => f.id !== folder.id && (f.parentId || null) === (folder.parentId || null) && f.name.toLowerCase() === name.toLowerCase());
+            if (dup) throw new Error('Nama folder sudah digunakan di lokasi ini.');
+            folder.name = name;
+          }
+          saveLocalFolderState();
+          showToast(`Folder diubah menjadi "${name}".`);
+        }
+
+        closeFolderModal();
+        renderAll();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Simpan';
+      }
+    }
+
+    async function deleteFolder(folderId) {
+      closeAllMenus();
+      const folder = state.folders.find(f => f.id === folderId);
+      if (!folder) return;
+      if (!confirm(`Hapus folder "${folder.name}"?\nFile dan subfolder di dalamnya akan dipindahkan ke ${getFolderPathText(folder.parentId || null)} (tidak terhapus).`)) {
+        return;
+      }
+
+      const fallbackParent = folder.parentId || null;
+
+      try {
+        if (state.provider === 'worker' && !state.isOfflineFallback) {
+          const res = await fetch(`${getCleanBaseUrl()}/api/folder/delete`, {
+            method: 'POST',
+            mode: 'cors',
+            headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ id: folder.id }),
+          });
+          if (res.status === 404) throw new Error('Deploy ulang kode Worker terbaru di Mode Admin.');
+          if (!res.ok) {
+            let msg = `HTTP ${res.status}`;
+            try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
+            throw new Error(msg);
+          }
+          const data = await res.json();
+          if (Array.isArray(data.folders)) state.folders = data.folders;
+          else {
+            state.folders = state.folders
+              .filter(f => f.id !== folderId)
+              .map(f => f.parentId === folderId ? { ...f, parentId: fallbackParent } : f);
+          }
+        } else {
+          state.folders = state.folders
+            .filter(f => f.id !== folderId)
+            .map(f => f.parentId === folderId ? { ...f, parentId: fallbackParent } : f);
+        }
+
+        state.files.forEach(f => {
+          if (f.folderId === folderId) f.folderId = fallbackParent;
+        });
+        if (state.currentFolderId === folderId) {
+          state.currentFolderId = fallbackParent;
+        }
+        saveLocalFolderState();
+        showToast(`Folder "${folder.name}" dihapus.`);
+        renderAll();
+      } catch (err) {
+        showToast('Gagal menghapus folder: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 6. MODAL PINDAHKAN FILE / FOLDER (POHON FOLDER & SUBFOLDER)
+    // =========================================================================
+    function buildFolderTreeOptions(excludeFolderId = null) {
+      const result = [{ id: null, name: 'Beranda (Root)', depth: 0 }];
+      const walk = (parentId, depth) => {
+        const children = state.folders
+          .filter(f => (f.parentId || null) === parentId)
+          .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+        for (const child of children) {
+          if (excludeFolderId && (child.id === excludeFolderId || isFolderDescendant(child.id, excludeFolderId))) {
+            continue;
+          }
+          result.push({ id: child.id, name: child.name, depth });
+          walk(child.id, depth + 1);
+        }
+      };
+      walk(null, 1);
+      return result;
+    }
+
+    function openMoveModal(type, itemId) {
+      closeAllMenus();
+      state.moveItemType = type;
+      state.moveItemId = itemId;
+
+      if (type === 'file') {
+        const file = state.files.find(f => f.id === itemId);
+        if (!file) return;
+        state.moveSelectedParentId = file.folderId || null;
+        document.getElementById('moveModalTitle').textContent = 'Pindahkan File';
+        document.getElementById('moveModalTargetName').textContent = file.name;
+      } else {
+        const folder = state.folders.find(f => f.id === itemId);
+        if (!folder) return;
+        state.moveSelectedParentId = folder.parentId || null;
+        document.getElementById('moveModalTitle').textContent = 'Pindahkan Folder';
+        document.getElementById('moveModalTargetName').textContent = folder.name;
+      }
+
+      renderMoveOptions();
+      const modal = document.getElementById('moveModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMoveModal() {
+      const modal = document.getElementById('moveModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.moveItemId = null;
+    }
+
+    function renderMoveOptions() {
+      const listEl = document.getElementById('moveFolderList');
+      const excludeId = state.moveItemType === 'folder' ? state.moveItemId : null;
+      const options = buildFolderTreeOptions(excludeId);
+
+      listEl.innerHTML = options.map(opt => {
+        const isSelected = (state.moveSelectedParentId || null) === opt.id;
+        const padLeft = 12 + opt.depth * 18;
+        const iconName = opt.id === null ? 'home' : 'folder';
+        return `
+          <button type="button" data-move-dest="${opt.id === null ? '__ROOT__' : escapeHtml(opt.id)}"
+            style="padding-left: ${padLeft}px"
+            class="w-full flex items-center justify-between gap-2 pr-3 py-2.5 rounded-xl text-xs font-semibold text-left transition cursor-pointer ${
+              isSelected
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+            <span class="flex items-center gap-2 min-w-0">
+              <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${isSelected ? 'text-white' : (opt.id === null ? 'text-indigo-500' : 'text-amber-500')}"></i>
+              <span class="truncate">${escapeHtml(opt.name)}</span>
+            </span>
+            ${isSelected ? '<i data-lucide="check" class="w-4 h-4 shrink-0"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+      refreshIcons([listEl]);
+    }
+
+    async function confirmMoveItem() {
+      const btn = document.getElementById('moveConfirmBtn');
+      btn.disabled = true;
+      btn.textContent = 'Memindahkan...';
+      const targetFolderId = state.moveSelectedParentId || null;
+
+      try {
+        if (state.moveItemType === 'file') {
+          const file = state.files.find(f => f.id === state.moveItemId);
+          if (!file) return;
+          if ((file.folderId || null) === targetFolderId) { closeMoveModal(); return; }
+
+          if (state.provider === 'worker' && !state.isOfflineFallback && !file.isLocal) {
+            const res = await fetch(`${getCleanBaseUrl()}/api/file/move`, {
+              method: 'POST',
+              mode: 'cors',
+              headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ name: file.name, folderId: targetFolderId }),
+            });
+            if (res.status === 404) throw new Error('Deploy ulang kode Worker terbaru di Mode Admin.');
+            if (!res.ok) {
+              let msg = `HTTP ${res.status}`;
+              try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
+              throw new Error(msg);
+            }
+          }
+
+          file.folderId = targetFolderId;
+          saveLocalFolderState();
+          if (state.previewFile && state.previewFile.id === file.id) {
+            document.getElementById('previewMeta').textContent = `${formatBytes(file.size)} • ${formatDate(file.createdAt)} • ${getFolderPathText(file.folderId)}`;
+          }
+          showToast(`"${file.name}" dipindahkan ke ${getFolderPathText(targetFolderId)}.`);
+        } else {
+          const folder = state.folders.find(f => f.id === state.moveItemId);
+          if (!folder) return;
+          if ((folder.parentId || null) === targetFolderId) { closeMoveModal(); return; }
+          if (isFolderDescendant(targetFolderId, folder.id)) {
+            throw new Error('Tidak dapat memindahkan folder ke subfoldernya sendiri.');
+          }
+
+          if (state.provider === 'worker' && !state.isOfflineFallback) {
+            const res = await fetch(`${getCleanBaseUrl()}/api/folder/move`, {
+              method: 'POST',
+              mode: 'cors',
+              headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ id: folder.id, parentId: targetFolderId }),
+            });
+            if (res.status === 404) throw new Error('Deploy ulang kode Worker terbaru di Mode Admin.');
+            if (!res.ok) {
+              let msg = `HTTP ${res.status}`;
+              try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
+              throw new Error(msg);
+            }
+            const data = await res.json();
+            if (Array.isArray(data.folders)) state.folders = data.folders;
+            else folder.parentId = targetFolderId;
+          } else {
+            const dup = state.folders.some(f => f.id !== folder.id && (f.parentId || null) === targetFolderId && f.name.toLowerCase() === folder.name.toLowerCase());
+            if (dup) throw new Error('Folder dengan nama sama sudah ada di tujuan.');
+            folder.parentId = targetFolderId;
+          }
+
+          saveLocalFolderState();
+          showToast(`Folder "${folder.name}" dipindahkan ke ${getFolderPathText(targetFolderId)}.`);
+        }
+
+        closeMoveModal();
+        renderAll();
+      } catch (err) {
+        showToast('Gagal memindahkan: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Pindahkan ke Sini';
+      }
+    }
+
+    // =========================================================================
+    // 7. AKSI FILE (FAVORIT, GANTI NAMA, PRATINJAU, UNDUH LANGSUNG, HAPUS)
     // =========================================================================
     async function toggleStar(fileId) {
       const file = state.files.find(f => f.id === fileId);
@@ -1161,7 +2137,6 @@ export default {
             headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ name: file.name, starred: nextStarred }),
           });
-
           if (res.status === 404) {
             showToast('Tersimpan lokal. Deploy ulang Worker agar Favorit tersimpan di Cloudflare.', 'info');
             return;
@@ -1171,13 +2146,12 @@ export default {
             try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
             throw new Error(msg);
           }
-
           showToast(nextStarred ? 'Disimpan ke Favorit (Cloudflare).' : 'Dihapus dari Favorit (Cloudflare).', 'info');
         } catch (err) {
           file.starred = prevStarred;
           saveLocalStarredNames();
           renderAll();
-          showToast('Gagal menyimpan Favorit ke Cloudflare: ' + err.message, 'error');
+          showToast('Gagal menyimpan Favorit: ' + err.message, 'error');
         }
       } else {
         showToast(nextStarred ? 'Ditambahkan ke Favorit.' : 'Dihapus dari Favorit.', 'info');
@@ -1185,7 +2159,7 @@ export default {
     }
 
     function openRenameModal(fileId) {
-      closeAllFileMenus();
+      closeAllMenus();
       const file = state.files.find(f => f.id === fileId);
       if (!file) return;
       state.renameTargetId = file.id;
@@ -1217,14 +2191,8 @@ export default {
       if (!file) return;
 
       const newName = String(newRawName || '').trim().replace(/[\\/]/g, '-');
-      if (!newName) {
-        showToast('Nama file tidak boleh kosong.', 'error');
-        return;
-      }
-      if (newName === file.name) {
-        closeRenameModal();
-        return;
-      }
+      if (!newName) { showToast('Nama file tidak boleh kosong.', 'error'); return; }
+      if (newName === file.name) { closeRenameModal(); return; }
 
       const submitBtn = document.getElementById('renameSubmitBtn');
       submitBtn.disabled = true;
@@ -1238,22 +2206,18 @@ export default {
           file.name = newName;
           file.category = detectCategory(newName, file.type);
           saveLocalStarredNames();
+          saveLocalFolderState();
           showToast('Nama file berhasil diubah.');
         } else if (state.provider === 'supabase' && state.supabaseClient) {
-          const { error } = await state.supabaseClient.storage
-            .from(state.config.bucket)
-            .move(oldName, newName);
+          const { error } = await state.supabaseClient.storage.from(state.config.bucket).move(oldName, newName);
           if (error) throw error;
-
-          const { data: pubData } = state.supabaseClient.storage
-            .from(state.config.bucket)
-            .getPublicUrl(newName);
-
+          const { data: pubData } = state.supabaseClient.storage.from(state.config.bucket).getPublicUrl(newName);
           file.id = newName;
           file.name = newName;
           file.category = detectCategory(newName, file.type);
           file.url = (pubData && pubData.publicUrl) || file.url;
           saveLocalStarredNames();
+          saveLocalFolderState();
           showToast('Nama file diperbarui di Supabase.');
         } else {
           const res = await fetch(`${getCleanBaseUrl()}/api/rename`, {
@@ -1262,7 +2226,6 @@ export default {
             headers: getWorkerHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ oldName, newName }),
           });
-
           if (res.status === 404) {
             let errText = 'Endpoint /api/rename belum aktif. Deploy ulang Worker dari Mode Admin.';
             try {
@@ -1271,25 +2234,24 @@ export default {
             } catch {}
             throw new Error(errText);
           }
-
           if (!res.ok) {
             let msg = `HTTP ${res.status}`;
             try { const j = await res.json(); if (j && j.error) msg = j.error; } catch {}
             throw new Error(msg);
           }
-
           file.id = newName;
           file.name = newName;
           file.category = detectCategory(newName, file.type);
           file.url = buildWorkerFileUrl(newName);
           saveLocalStarredNames();
+          saveLocalFolderState();
           showToast('Nama file diperbarui di Cloudflare.');
         }
 
         if (state.previewFile && state.previewFile.id === oldId) {
           state.previewFile = file;
           document.getElementById('previewTitle').textContent = file.name;
-          document.getElementById('previewMeta').textContent = `${formatBytes(file.size)} • ${formatDate(file.createdAt)}`;
+          document.getElementById('previewMeta').textContent = `${formatBytes(file.size)} • ${formatDate(file.createdAt)} • ${getFolderPathText(file.folderId)}`;
         }
 
         closeRenameModal();
@@ -1322,9 +2284,7 @@ export default {
       }
 
       if (state.provider === 'supabase' && state.supabaseClient) {
-        const { data } = state.supabaseClient.storage
-          .from(state.config.bucket)
-          .getPublicUrl(file.name, { download: file.name });
+        const { data } = state.supabaseClient.storage.from(state.config.bucket).getPublicUrl(file.name, { download: file.name });
         if (data && data.publicUrl) {
           triggerDirectDownload(data.publicUrl, file.name);
           showToast(`Mengunduh "${file.name}"...`);
@@ -1347,15 +2307,13 @@ export default {
       const finishDelete = () => {
         state.files = state.files.filter(f => f.id !== fileId);
         saveLocalStarredNames();
+        saveLocalFolderState();
         if (state.previewFile && state.previewFile.id === fileId) closePreview();
         showToast(`"${file.name}" dihapus.`);
         renderAll();
       };
 
-      if (file.isLocal || state.isOfflineFallback) {
-        finishDelete();
-        return;
-      }
+      if (file.isLocal || state.isOfflineFallback) { finishDelete(); return; }
 
       if (state.provider === 'supabase' && state.supabaseClient) {
         try {
@@ -1389,24 +2347,24 @@ export default {
     }
 
     function openPreview(fileId) {
-      closeAllFileMenus();
+      closeAllMenus();
       const file = state.files.find(f => f.id === fileId);
       if (!file) return;
       state.previewFile = file;
 
       document.getElementById('previewTitle').textContent = file.name;
-      document.getElementById('previewMeta').textContent = `${formatBytes(file.size)} • ${formatDate(file.createdAt)}`;
+      document.getElementById('previewMeta').textContent = `${formatBytes(file.size)} • ${formatDate(file.createdAt)} • ${getFolderPathText(file.folderId)}`;
       const contentEl = document.getElementById('previewContent');
       const ext = file.name.split('.').pop().toLowerCase();
 
       if (file.category === 'image' && file.url) {
-        contentEl.innerHTML = `<img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}" class="max-h-[60vh] max-w-full rounded-xl object-contain" />`;
+        contentEl.innerHTML = `<img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}" class="max-h-[58vh] max-w-full rounded-xl object-contain" />`;
       } else if (file.category === 'video' && file.url) {
-        contentEl.innerHTML = `<video src="${escapeHtml(file.url)}" controls class="max-h-[60vh] max-w-full rounded-xl"></video>`;
+        contentEl.innerHTML = `<video src="${escapeHtml(file.url)}" controls class="max-h-[58vh] max-w-full rounded-xl"></video>`;
       } else if (['mp3', 'wav', 'ogg', 'm4a'].includes(ext) && file.url) {
         contentEl.innerHTML = `<audio src="${escapeHtml(file.url)}" controls class="w-full max-w-md"></audio>`;
       } else if (ext === 'pdf' && file.url) {
-        contentEl.innerHTML = `<iframe src="${escapeHtml(file.url)}" class="w-full h-[60vh] rounded-xl border border-slate-200 dark:border-slate-800" title="Pratinjau PDF"></iframe>`;
+        contentEl.innerHTML = `<iframe src="${escapeHtml(file.url)}" class="w-full h-[58vh] rounded-xl border border-slate-200 dark:border-slate-800" title="Pratinjau PDF"></iframe>`;
       } else {
         const meta = getFileIconMeta(file.category);
         contentEl.innerHTML = `
@@ -1435,39 +2393,91 @@ export default {
     }
 
     // =========================================================================
-    // 6. RENDER UI
+    // 8. RENDER UI (BREADCRUMB, FOLDER & FILE)
     // =========================================================================
-    function getFilteredFiles() {
-      return state.files.filter(f => {
-        if (state.category === 'starred') {
-          if (!f.starred) return false;
-        } else if (state.category !== 'all' && f.category !== state.category) {
-          return false;
+    function isGlobalFilterActive() {
+      return state.category !== 'all' || Boolean(state.search);
+    }
+
+    function renderBreadcrumb() {
+      const bar = document.getElementById('breadcrumbBar');
+      const trail = document.getElementById('breadcrumbTrail');
+
+      if (!state.currentFolderId || isGlobalFilterActive()) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+
+      const path = getFolderPath(state.currentFolderId);
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+
+      const parts = [
+        `<button data-crumb="root" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap cursor-pointer"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>Beranda</span></button>`,
+      ];
+
+      path.forEach((folder, idx) => {
+        const isLast = idx === path.length - 1;
+        parts.push(`<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>`);
+        if (isLast) {
+          parts.push(`<span class="px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold whitespace-nowrap">${escapeHtml(folder.name)}</span>`);
+        } else {
+          parts.push(`<button data-crumb="${escapeHtml(folder.id)}" class="px-2 py-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap cursor-pointer">${escapeHtml(folder.name)}</button>`);
         }
-        if (state.search && !f.name.toLowerCase().includes(state.search.toLowerCase())) return false;
-        return true;
+      });
+
+      trail.innerHTML = parts.join('');
+      refreshIcons([trail]);
+    }
+
+    function getVisibleFolders() {
+      if (isGlobalFilterActive()) return [];
+      return state.folders
+        .filter(f => (f.parentId || null) === state.currentFolderId)
+        .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+    }
+
+    function getVisibleFiles() {
+      const globalMode = isGlobalFilterActive();
+      return state.files.filter(f => {
+        if (globalMode) {
+          if (state.category === 'starred' && !f.starred) return false;
+          if (state.category !== 'all' && state.category !== 'starred' && f.category !== state.category) return false;
+          if (state.search && !f.name.toLowerCase().includes(state.search.toLowerCase())) return false;
+          return true;
+        }
+        return (f.folderId || null) === state.currentFolderId;
       }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
 
     function renderAll() {
       updateStorageMenuBar();
+      renderBreadcrumb();
 
       const starredCount = state.files.filter(f => f.starred).length;
-      document.getElementById('storageSummary').textContent = `${state.files.length} file • ${starredCount} favorit`;
+      document.getElementById('storageSummary').textContent = `${state.folders.length} folder • ${state.files.length} file • ${starredCount} favorit`;
       document.getElementById('favCountBadge').textContent = `(${starredCount})`;
 
-      const filtered = getFilteredFiles();
+      const folders = getVisibleFolders();
+      const files = getVisibleFiles();
+      const showFolderTag = isGlobalFilterActive();
+
       const gridEl = document.getElementById('fileGrid');
       const listWrap = document.getElementById('fileListWrapper');
       const listBody = document.getElementById('fileListBody');
       const emptyEl = document.getElementById('emptyState');
 
-      if (!filtered.length) {
+      if (!folders.length && !files.length) {
         gridEl.innerHTML = '';
         listBody.innerHTML = '';
         gridEl.classList.add('hidden');
         listWrap.classList.add('hidden');
         emptyEl.classList.remove('hidden');
+        document.getElementById('emptyStateTitle').textContent = showFolderTag ? 'Tidak ada file ditemukan' : 'Folder ini kosong';
+        document.getElementById('emptyStateSub').textContent = showFolderTag
+          ? 'Coba ubah kata kunci pencarian atau kategori.'
+          : 'Unggah file, buat folder baru, atau pindahkan file ke sini.';
         return;
       }
 
@@ -1476,7 +2486,48 @@ export default {
       if (state.view === 'grid') {
         gridEl.classList.remove('hidden');
         listWrap.classList.add('hidden');
-        gridEl.innerHTML = filtered.map(file => {
+
+        const folderCardsHtml = folders.map(folder => {
+          const safeId = escapeHtml(folder.id);
+          const safeName = escapeHtml(folder.name);
+          const counts = countFolderItems(folder.id);
+          const countLabel = counts.subCount > 0
+            ? `${counts.subCount} folder • ${counts.fileCount} file`
+            : `${counts.fileCount} file`;
+
+          return `
+            <article class="relative bg-white dark:bg-slate-900 rounded-xl border border-amber-200/80 dark:border-amber-500/25 flex flex-col hover:border-amber-400 dark:hover:border-amber-500/50 transition">
+              <button data-action="menu" data-id="${safeId}" class="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 shadow-sm backdrop-blur-sm transition cursor-pointer" title="Opsi Folder" aria-label="Opsi Folder">
+                <i data-lucide="more-vertical" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="item-menu hidden absolute top-10 right-2 z-20 w-40 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg p-1 space-y-0.5">
+                <button data-action="folder-rename" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 text-indigo-500"></i>
+                  <span>Ganti Nama</span>
+                </button>
+                <button data-action="folder-move" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                  <i data-lucide="folder-input" class="w-3.5 h-3.5 text-amber-500"></i>
+                  <span>Pindahkan</span>
+                </button>
+                <button data-action="folder-delete" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Hapus Folder</span>
+                </button>
+              </div>
+
+              <div data-action="folder-open" data-id="${safeId}" class="cursor-pointer bg-amber-50/70 dark:bg-amber-500/10 h-28 sm:h-36 flex items-center justify-center rounded-t-xl text-amber-500">
+                <i data-lucide="folder" class="w-11 h-11 fill-amber-400/30"></i>
+              </div>
+
+              <div data-action="folder-open" data-id="${safeId}" class="p-2.5 flex-1 flex flex-col justify-center cursor-pointer min-w-0">
+                <h3 class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate" title="${safeName}">${safeName}</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${countLabel}</p>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        const fileCardsHtml = files.map(file => {
           const safeId = escapeHtml(file.id);
           const safeName = escapeHtml(file.name);
           const meta = getFileIconMeta(file.category);
@@ -1484,16 +2535,23 @@ export default {
             ? `<img src="${escapeHtml(file.url)}" alt="${safeName}" loading="lazy" class="w-full h-28 sm:h-36 object-cover" />`
             : `<div class="w-full h-28 sm:h-36 flex items-center justify-center ${meta.bg} ${meta.color}"><i data-lucide="${meta.icon}" class="w-8 h-8"></i></div>`;
 
+          const folderBadgeHtml = (showFolderTag && file.folderId)
+            ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-semibold max-w-full truncate"><i data-lucide="folder" class="w-2.5 h-2.5 shrink-0"></i><span class="truncate">${escapeHtml(getFolderPath(file.folderId).slice(-1)[0]?.name || '')}</span></span>`
+            : '';
+
           return `
             <article class="relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 flex flex-col">
-              <!-- Tombol Titik 3 di Pojok Kanan Atas (Khusus Ganti Nama) -->
               <button data-action="menu" data-id="${safeId}" class="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 shadow-sm backdrop-blur-sm transition cursor-pointer" title="Opsi" aria-label="Opsi File">
                 <i data-lucide="more-vertical" class="w-3.5 h-3.5"></i>
               </button>
-              <div data-menu-id="${safeId}" class="file-menu hidden absolute top-10 right-2 z-20 w-36 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg p-1">
+              <div class="item-menu hidden absolute top-10 right-2 z-20 w-36 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg p-1 space-y-0.5">
                 <button data-action="rename" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                   <i data-lucide="pencil" class="w-3.5 h-3.5 text-indigo-500"></i>
                   <span>Ganti Nama</span>
+                </button>
+                <button data-action="file-move" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                  <i data-lucide="folder-input" class="w-3.5 h-3.5 text-amber-500"></i>
+                  <span>Pindahkan</span>
                 </button>
               </div>
 
@@ -1505,6 +2563,7 @@ export default {
                 <div data-action="preview" data-id="${safeId}" class="cursor-pointer min-w-0">
                   <h3 class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate" title="${safeName}">${safeName}</h3>
                   <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatBytes(file.size)} • ${formatDate(file.createdAt)}</p>
+                  ${folderBadgeHtml}
                 </div>
                 <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-slate-100 dark:border-slate-800">
                   <button data-action="star" data-id="${safeId}" class="p-1.5 rounded-lg ${file.starred ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/10' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'} transition cursor-pointer" title="${file.starred ? 'Hapus Favorit' : 'Tandai Favorit'}">
@@ -1523,13 +2582,59 @@ export default {
             </article>
           `;
         }).join('');
+
+        gridEl.innerHTML = folderCardsHtml + fileCardsHtml;
       } else {
         gridEl.classList.add('hidden');
         listWrap.classList.remove('hidden');
-        listBody.innerHTML = filtered.map(file => {
+
+        const folderRowsHtml = folders.map(folder => {
+          const safeId = escapeHtml(folder.id);
+          const safeName = escapeHtml(folder.name);
+          const counts = countFolderItems(folder.id);
+          const countLabel = counts.subCount > 0
+            ? `${counts.subCount} folder • ${counts.fileCount} file`
+            : `${counts.fileCount} file`;
+
+          return `
+            <div class="relative flex items-center justify-between gap-3 px-3.5 py-2.5 first:rounded-t-xl last:rounded-b-xl hover:bg-amber-50/40 dark:hover:bg-amber-500/5">
+              <div data-action="folder-open" data-id="${safeId}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+                <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                  <i data-lucide="folder" class="w-4 h-4 fill-amber-400/30"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${safeName}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">${countLabel}</p>
+                </div>
+              </div>
+              <div class="relative shrink-0">
+                <button data-action="menu" data-id="${safeId}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Opsi Folder" aria-label="Opsi Folder">
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+                <div class="item-menu hidden absolute right-0 top-9 z-20 w-40 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg p-1 space-y-0.5">
+                  <button data-action="folder-rename" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-indigo-500"></i>
+                    <span>Ganti Nama</span>
+                  </button>
+                  <button data-action="folder-move" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="folder-input" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span>Pindahkan</span>
+                  </button>
+                  <button data-action="folder-delete" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Hapus Folder</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const fileRowsHtml = files.map(file => {
           const safeId = escapeHtml(file.id);
           const safeName = escapeHtml(file.name);
           const meta = getFileIconMeta(file.category);
+          const folderHint = (showFolderTag && file.folderId) ? ` • ${escapeHtml(getFolderPath(file.folderId).slice(-1)[0]?.name || '')}` : '';
           return `
             <div class="relative flex items-center justify-between gap-3 px-3.5 py-2.5 first:rounded-t-xl last:rounded-b-xl hover:bg-slate-50 dark:hover:bg-slate-800/40">
               <div data-action="preview" data-id="${safeId}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
@@ -1538,7 +2643,7 @@ export default {
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${safeName}</p>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">${formatBytes(file.size)} • ${formatDate(file.createdAt)}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${formatBytes(file.size)} • ${formatDate(file.createdAt)}${folderHint}</p>
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1551,15 +2656,18 @@ export default {
                 <button data-action="delete" data-id="${safeId}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer" title="Hapus">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
-                <!-- Titik 3 Khusus Ganti Nama -->
                 <div class="relative">
                   <button data-action="menu" data-id="${safeId}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Opsi" aria-label="Opsi File">
                     <i data-lucide="more-vertical" class="w-4 h-4"></i>
                   </button>
-                  <div data-menu-id="${safeId}" class="file-menu hidden absolute right-0 top-9 z-20 w-36 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg p-1">
+                  <div class="item-menu hidden absolute right-0 top-9 z-20 w-36 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg p-1 space-y-0.5">
                     <button data-action="rename" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                       <i data-lucide="pencil" class="w-3.5 h-3.5 text-indigo-500"></i>
                       <span>Ganti Nama</span>
+                    </button>
+                    <button data-action="file-move" data-id="${safeId}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                      <i data-lucide="folder-input" class="w-3.5 h-3.5 text-amber-500"></i>
+                      <span>Pindahkan</span>
                     </button>
                   </div>
                 </div>
@@ -1567,13 +2675,15 @@ export default {
             </div>
           `;
         }).join('');
+
+        listBody.innerHTML = folderRowsHtml + fileRowsHtml;
       }
 
       refreshIcons();
     }
 
     // =========================================================================
-    // 7. EVENT LISTENERS & INIT
+    // 9. EVENT LISTENERS & INIT
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       // Tema
@@ -1588,13 +2698,13 @@ export default {
 
       // Tutup dropdown titik 3 saat klik di luar
       document.addEventListener('click', (e) => {
-        if (!e.target.closest('[data-action="menu"]') && !e.target.closest('.file-menu')) {
-          closeAllFileMenus();
+        if (!e.target.closest('[data-action="menu"]') && !e.target.closest('.item-menu')) {
+          closeAllMenus();
         }
       });
 
-      // Event Delegation Daftar File
-      const handleFileClick = (e) => {
+      // Event Delegation Daftar Folder & File
+      const handleItemClick = (e) => {
         const target = e.target.closest('[data-action]');
         if (!target) return;
         const { action, id } = target.dataset;
@@ -1602,20 +2712,55 @@ export default {
         if (action === 'menu') {
           e.stopPropagation();
           const container = target.closest('article') || target.parentElement;
-          const menuEl = container.querySelector('.file-menu');
+          const menuEl = container.querySelector('.item-menu');
           const wasHidden = menuEl && menuEl.classList.contains('hidden');
-          closeAllFileMenus();
+          closeAllMenus();
           if (menuEl && wasHidden) menuEl.classList.remove('hidden');
           return;
         }
-        if (action === 'rename') openRenameModal(id);
+        if (action === 'folder-open') enterFolder(id);
+        else if (action === 'folder-rename') openFolderModal('rename', id);
+        else if (action === 'folder-move') openMoveModal('folder', id);
+        else if (action === 'folder-delete') deleteFolder(id);
+        else if (action === 'rename') openRenameModal(id);
+        else if (action === 'file-move') openMoveModal('file', id);
         else if (action === 'preview') openPreview(id);
         else if (action === 'star') toggleStar(id);
         else if (action === 'download') downloadFile(id);
         else if (action === 'delete') deleteFile(id);
       };
-      document.getElementById('fileGrid').addEventListener('click', handleFileClick);
-      document.getElementById('fileListBody').addEventListener('click', handleFileClick);
+      document.getElementById('fileGrid').addEventListener('click', handleItemClick);
+      document.getElementById('fileListBody').addEventListener('click', handleItemClick);
+
+      // Navigasi Breadcrumb
+      document.getElementById('breadcrumbTrail').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-crumb]');
+        if (!btn) return;
+        const crumb = btn.dataset.crumb;
+        enterFolder(crumb === 'root' ? null : crumb);
+      });
+      document.getElementById('goUpFolderBtn').addEventListener('click', goUpFolder);
+
+      // Modal Buat / Rename Folder
+      document.getElementById('newFolderBtn').addEventListener('click', () => openFolderModal('create'));
+      document.getElementById('closeFolderModal').addEventListener('click', closeFolderModal);
+      document.getElementById('folderCancelBtn').addEventListener('click', closeFolderModal);
+      document.getElementById('folderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitFolderForm(document.getElementById('inputFolderName').value);
+      });
+
+      // Modal Pindahkan File / Folder
+      document.getElementById('moveFolderList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-move-dest]');
+        if (!btn) return;
+        const dest = btn.dataset.moveDest;
+        state.moveSelectedParentId = dest === '__ROOT__' ? null : dest;
+        renderMoveOptions();
+      });
+      document.getElementById('closeMoveModal').addEventListener('click', closeMoveModal);
+      document.getElementById('moveCancelBtn').addEventListener('click', closeMoveModal);
+      document.getElementById('moveConfirmBtn').addEventListener('click', confirmMoveItem);
 
       // Filter Kategori
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -1650,10 +2795,15 @@ export default {
       gridBtn.addEventListener('click', () => setView('grid'));
       listBtn.addEventListener('click', () => setView('list'));
 
-      // Upload & Drag-and-Drop
+      // Upload, Drag-and-Drop & Tombol Batal Upload
       const hiddenInput = document.getElementById('hiddenFileInput');
       const dropZoneBar = document.getElementById('dropZoneBar');
       document.getElementById('uploadBtn').addEventListener('click', () => hiddenInput.click());
+      document.getElementById('cancelUploadBtn').addEventListener('click', () => {
+        if (!state.isUploading) return;
+        state.uploadCancelled = true;
+        if (state.activeXhr) state.activeXhr.abort();
+      });
       hiddenInput.addEventListener('change', (e) => {
         handleFileUpload(e.target.files);
         hiddenInput.value = '';
@@ -1674,7 +2824,7 @@ export default {
         if (e.dataTransfer && e.dataTransfer.files) handleFileUpload(e.dataTransfer.files);
       });
 
-      // Modal Ganti Nama
+      // Modal Ganti Nama File
       document.getElementById('closeRenameModal').addEventListener('click', closeRenameModal);
       document.getElementById('renameCancelBtn').addEventListener('click', closeRenameModal);
       document.getElementById('renameForm').addEventListener('submit', async (e) => {
@@ -1719,7 +2869,9 @@ export default {
             closePinModal();
           }
         } else if (e.key === 'Escape') {
-          closeAllFileMenus();
+          closeAllMenus();
+          closeFolderModal();
+          closeMoveModal();
           closeRenameModal();
           closePreview();
           closeSettings();
@@ -1778,10 +2930,13 @@ export default {
         await initStorage();
       });
 
-      // Modal Pratinjau (Ganti Nama, Unduh, Hapus)
+      // Modal Pratinjau (Ganti Nama, Pindahkan, Unduh, Hapus)
       document.getElementById('closePreviewModal').addEventListener('click', closePreview);
       document.getElementById('previewRenameBtn').addEventListener('click', () => {
         if (state.previewFile) openRenameModal(state.previewFile.id);
+      });
+      document.getElementById('previewMoveBtn').addEventListener('click', () => {
+        if (state.previewFile) openMoveModal('file', state.previewFile.id);
       });
       document.getElementById('previewDownloadBtn').addEventListener('click', () => {
         if (state.previewFile) downloadFile(state.previewFile.id);
